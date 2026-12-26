@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>资料整理 · 使用说明</title>
+<style>
+:root{color-scheme:light dark;--paper:#fbfaf6;--ink:#203934;--muted:#536861;--line:#cbd7cf;--accent:#17644f;--btn:#fff}
+@media(prefers-color-scheme:dark){:root{--paper:#192421;--ink:#eef6ef;--muted:#b1c8be;--line:#44615a;--accent:#96e3bf;--btn:#0e3027}}
+*{box-sizing:border-box}body{overflow-wrap:anywhere;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,sans-serif;margin:0}
+main{width:min(92%,800px);margin:clamp(20px,6vh,68px) auto 3rem}
+h1{font-size:clamp(26px,5vw,38px);letter-spacing:.04em;margin:.25em 0}
+h2{font-size:1.3rem;margin:0}p{margin:.5em 0}small,.muted{color:var(--muted)}
+nav{display:flex;gap:10px 24px;flex-wrap:wrap;margin:1rem 0}a{color:var(--accent);text-underline-offset:4px}
+input,button{font:inherit;border-radius:8px;padding:.45rem .9rem}input{width:100%;background:transparent;color:inherit;border:1px solid var(--line)}
+button{max-width:100%;background:var(--accent);color:var(--btn);border:0;cursor:pointer;margin:.5em 0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}section{padding:1.35rem 0;border-top:1px solid var(--line);scroll-margin-top:1rem}
+section:target h2{color:var(--accent)}ol{padding-left:1.5rem}li+li{margin-top:.35rem}
+figure{margin:12px 0}figure button{padding:0;background:none;cursor:zoom-in}img{max-width:100%;height:auto;vertical-align:middle}
+dialog{max-width:96vw;background:var(--paper);color:inherit;border:1px solid var(--line);border-radius:12px}dialog::backdrop{background:#10261ea8}
+dialog img{display:block;max-height:75vh;object-fit:contain}summary{cursor:pointer;color:var(--accent);padding:.4em 0}details{scroll-margin-top:1rem}button:disabled{opacity:.65;cursor:wait}
+</style>
+</head>
+<body>
+<main id="top">
+<small>资料整理　/　离线帮助</small>
+<h1>使用说明</h1>
+<p>从找到一份资料开始，试着修改它在资料库里的显示名称。</p>
+<label for="q">搜索操作步骤</label>
+<input id="q" type="search" placeholder="例如，预览、恢复原名" autocomplete="off">
+<p class="muted" role="status" id="result"></p>
+<nav aria-label="说明目录"></nav>
+<!-- model-setup -->
+<section id="search">
+<h2>找到资料</h2>
+<ol><li>打开「资料库」，选择要整理的项目。</li><li>在搜索框输入文件名中的几个字，点结果查看详情。</li></ol>
+<p class="muted">列表为空时，先清除筛选，再核对当前项目。</p>
+<button hidden type="button" data-open="asset.search">打开资料库</button>
+</section>
+<section id="preview">
+<h2>预览新名称</h2>
+<ol><li>在资料详情里点「修改名称」，填写一个容易辨认的名字。</li><li>点「预览」。左侧是原名，右侧是草稿。保留草稿后，你可以稍后再决定。</li></ol>
+<!-- 在此插入应用实际截图。用 figure 包含带 data-zoom 的 button、内嵌 img 和带编号图例的 figcaption。 -->
+<button hidden type="button" data-open="draft.editor">选择资料并打开编辑器</button>
+</section>
+<section id="adopt">
+<h2>采纳与撤回</h2>
+<p>打开「我的草稿」，核对原名和新名称，点「采纳」。原文件保持原名。想恢复原名时，在资料详情中点「撤回」。</p>
+<details id="stale-draft"><summary>提示资料已经改变怎么办</summary><p>先查看最新名称。要继续修改时，用新名称重新预览，再决定是否采纳。</p></details>
+<button hidden type="button" data-open="draft.review">查看待确认草稿</button>
+</section>
+<a href="#top">回到目录</a>
+</main>
+<dialog id="zoom" aria-label="放大截图"><form method="dialog"><button>关闭</button></form></dialog>
+<script>
+'use strict';
+const sections = Array.from(document.querySelectorAll('main section[id]'));
+const query = document.querySelector('#q');
+const nav = document.querySelector('nav');
+const result = document.querySelector('#result');
+const clean = s => s.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+for (const section of sections) {
+  const a = document.createElement('a');
+  a.textContent = section.querySelector('h2').textContent;
+  a.href = '#' + section.id;
+  nav.append(a);
+}
+function filterSections() {
+  const term = clean(query.value);
+  let count = 0;
+  sections.forEach((part, i) => {
+    const hit = clean(part.textContent).includes(term);
+    part.hidden = nav.children[i].hidden = !hit;
+    if (hit) count++;
+    for (const detail of part.querySelectorAll('details')) {
+      if (term && clean(detail.textContent).includes(term)) detail.open = true;
+    }
+  });
+  result.textContent = !term ? '' : count ? '找到 ' + count + ' 个章节' : '没有匹配内容，换个关键词再试。';
+}
+function locate() {
+  let id;
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+  const target = document.getElementById(id);
+  if (!target) return;
+  const section = sections.find(el => el.contains(target));
+  if (!section) return;
+  if (section.hidden) { query.value = ''; filterSections(); }
+  for (let el = target; el !== section; el = el.parentElement) {
+    if (el.tagName === 'DETAILS') el.open = true;
+  }
+  target.scrollIntoView({block:'start'});
+}
+query.addEventListener('input', filterSections);
+window.addEventListener('hashchange', locate);
+filterSections();
+locate();
+const zoom = document.querySelector('#zoom');
+for (const btn of document.querySelectorAll('figure button[data-zoom]')) {
+  btn.onclick = () => {
+    const pic = btn.querySelector('img');
+    if (!pic) return;
+    zoom.querySelector('img')?.remove();
+    zoom.append(pic.cloneNode());
+    zoom.showModal();
+  };
+}
+// 仅由宿主传入打开页面的回调。打开待确认页不等于提交修改。
+let binding = 0;
+window.bindHelpNavigation = routes => {
+  const version = ++binding;
+  const buttons = document.querySelectorAll('button[data-open],button[data-guide-action]');
+  for (const btn of buttons) {
+    const id = btn.dataset.open ?? btn.dataset.guideAction;
+    const fn = id && routes && Object.prototype.hasOwnProperty.call(routes,id) ? routes[id] : null;
+    btn.hidden = typeof fn !== 'function';
+    btn.disabled = false;
+    btn.onclick = btn.hidden ? null : async event => {
+      if (event.detail > 1 || btn.disabled) return;
+      btn.disabled = true;
+      const hint = btn.nextElementSibling;
+      if (hint?.hasAttribute('data-nav-error')) hint.remove();
+      try {
+        await fn();
+      } catch {
+        if (binding !== version) return;
+        const error = document.createElement('p');
+        error.setAttribute('role','alert');
+        error.setAttribute('data-nav-error','');
+        error.textContent = '暂时无法打开。请按本节步骤从主界面进入，或稍后重试。';
+        btn.after(error);
+      } finally {
+        if (binding === version) btn.disabled = false;
+      }
+    };
+  }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender 建模与渲染"
+  short_description: "操控本机 Blender，支持单件与系列建模、配色变体、局部修改、动画和批量渲染"
+  default_prompt: "请用 $blender 操控本机 Blender，按我的要求新建或修改三维工程并检查结果。"

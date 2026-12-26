@@ -1,0 +1,4 @@
+interface:
+  display_name: "Smart App Builder"
+  short_description: "新建或改造软件，按需接入模型与智能体、实测功能、制作安装包和免安装版"
+  default_prompt: "使用 $smart-app-builder 检查现有项目和需求，保留手动操作，按需接入模型与智能体、更新内置帮助或制作发行包，用隔离数据验证本次改动。"

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "defaults": {
+    "text": "local-demo"
+  },
+  "providers": [
+    {
+      "id": "local-demo",
+      "display_name": "本地模拟",
+      "kind": "text",
+      "protocol": "mock",
+      "base_url": null,
+      "credential_ref": null,
+      "model_source": "static",
+      "model": "demo-text",
+      "enabled": true,
+      "timeout_seconds": 8,
+      "concurrency": 1,
+      "capabilities": {
+        "chat": true,
+        "tools": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "writing-service",
+      "display_name": "我的文案服务",
+      "kind": "text",
+      "protocol": "openai_chat_completions",
+      "base_url": "https://provider.invalid/v1",
+      "credential_ref": "writing-service",
+      "model_source": "manual",
+      "model": null,
+      "enabled": false,
+      "timeout_seconds": 60,
+      "concurrency": 1,
+      "capabilities": {
+        "chat": null,
+        "tools": null,
+        "vision": null
+      }
+    }
+  ]
+}

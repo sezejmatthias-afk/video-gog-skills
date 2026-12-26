@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "actions": [
+    {
+      "id": "asset.search",
+      "title": "搜索资料",
+      "scope": "project",
+      "effects": [
+        "read"
+      ],
+      "approval": "scope",
+      "input": {
+        "query": "string"
+      },
+      "output": {
+        "items": "array"
+      },
+      "surfaces": [
+        "gui",
+        "mcp"
+      ],
+      "manual": "search",
+      "guide_link": "asset.search",
+      "tests": [
+        "search.same-results",
+        "search.from-home",
+        "search.from-guide"
+      ]
+    },
+    {
+      "id": "draft.create",
+      "title": "预览新名称",
+      "scope": "project",
+      "effects": [
+        "draft"
+      ],
+      "approval": "scope",
+      "input": {
+        "resource_id": "string",
+        "revision": "integer",
+        "name": "string",
+        "request_id": "string"
+      },
+      "output": {
+        "draft_id": "string",
+        "preview": "string"
+      },
+      "surfaces": [
+        "gui",
+        "assistant",
+        "api"
+      ],
+      "manual": "preview",
+      "guide_link": "draft.editor",
+      "tests": [
+        "preview.keep-original",
+        "preview.handoff"
+      ]
+    },
+    {
+      "id": "draft.adopt",
+      "title": "采纳草稿",
+      "scope": "project",
+      "effects": [
+        "write"
+      ],
+      "approval": "explicit",
+      "input": {
+        "draft_id": "string",
+        "revision": "integer",
+        "request_id": "string"
+      },
+      "output": {
+        "resource_id": "string",
+        "revision": "integer"
+      },
+      "surfaces": [
+        "gui"
+      ],
+      "excluded": {
+        "assistant": "只允许建议，用户在界面中采纳",
+        "mcp": "仅提供查询",
+        "api": "只开放候选创建"
+      },
+      "manual": "adopt",
+      "guide_link": "draft.review",
+      "tests": [
+        "adopt.stale-version",
+        "adopt.undo"
+      ]
+    }
+  ]
+}
